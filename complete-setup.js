@@ -4,57 +4,47 @@ const PS2_MULTITAP={name:'PS2 4-Player Multitap',price:2500,weight:0,dimensions:
 const PACKS={'none':{top:0,optional:0,weight:0,dimensions:[]},'32GB':{top:625,optional:650,weight:5,dimensions:[5,3,2]},'64GB':{top:1150,optional:1200,weight:10,dimensions:[5,3,2]},'128GB':{top:2100,optional:2200,weight:10,dimensions:[5,3,2]},'256GB':{top:5200,optional:5400,weight:80,dimensions:[13,9,2]},'500GB':{top:5250,optional:5650,weight:250,dimensions:[13,9,3]}};
 const ADDONS=[{i:0,name:'Extra Adapter + Power Cable',price:599},{i:1,name:'Extra AV Cable',price:99},{i:2,name:'HDMI Converter',price:340},{i:3,name:'HDMI Cable 1.5m',price:99},{i:4,name:'Best HDMI Cable',price:350},{i:9,name:'Extra 8MB Blank Card',price:369},{i:10,name:'Extra Black Wired Controller',price:375},{i:11,name:'Extra Wireless Controller',price:525},{i:13,name:'High Quality AV Cable',price:179},{i:14,name:'HDMI Cable 2.2m',price:200},{i:16,name:'Extra Crystal White Wired Controller',price:385},{i:17,name:'Extra Crystal Red Wired Controller',price:385},{i:18,name:'Extra Crystal Blue Wired Controller',price:385},{i:19,name:'4-Slot Cell Charger',price:399},{i:20,name:'Panasonic AAA 4 Cells',price:700},{i:21,name:'Panasonic AAA 2 Cells',price:350},{i:22,name:'Simpex AA 4 Cells',price:550}];
 META[23]={weight:130,dimensions:[15,5,5],image:'https://gamesplanet13.github.io/arcade-accessories-/images/jpeg/ps2pcable.jpeg'};
-ADDONS.push({i:23,name:'Extra Power Cable Only',price:129});
+META[12]={...META[12],image:'assets/panasonic-4.png'};
+ADDONS.push({i:12,name:'4 AAA Rechargeable Batteries + Charger',price:999},{i:15,name:'8MB Memory Card with OPL Only',price:499},{i:23,name:'Extra Power Cable Only',price:129});
 let extra={};const money=n=>'₹'+n.toLocaleString('en-IN'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function val(id){return document.getElementById(id).value}
+function selected(id){return document.getElementById(id).checked}
+function controllerCount(){return Math.max(0,Math.min(99,Math.floor(Number(val('controllers')))||0))}
 function makeItem(name,price,quantity,meta,service=false){return {name,product:name,quantity,unitPrice:price,lineTotal:price*quantity,unitWeight:meta.weight,lineWeight:meta.weight*quantity,dimensions:meta.dimensions,image:meta.image||'',service}}
-function completeSummary(){const storage=val('storage'),pack=val('pack'),count=Math.max(1,Math.min(99,Math.floor(Number(val('controllers')))||1)),d=PACKS[storage],w=Number(val('warranty')),wprice=({0:0,3:400,6:600,12:1000,24:1700})[w]||0;
-const price=8500+599+369+100+99+375*count+d[pack],weight=900+340+25+70+250*count+d.weight+650;
+function completeSummary(){const storage=val('storage'),pack=val('pack'),count=controllerCount(),d=PACKS[storage],w=Number(val('warranty')),wprice=({0:0,3:400,6:600,12:1000,24:1700})[w]||0;
+const price=8500+(selected('adapter')?599:0)+(selected('memory')?469:0)+(selected('av')?99:0)+375*count+d[pack],weight=900+(selected('adapter')?340:0)+(selected('memory')?25:0)+(selected('av')?70:0)+250*count+d.weight+650;
 const driveLabel=storage==='none'?'No Game Drive':storage+' — '+(pack==='top'?'Top Games':'Optional Games');
 const label='PS2 Complete Setup — '+driveLabel+' — '+count+' Wired Controller'+(count>1?'s':'');
-const base=makeItem(label,price,1,{weight,dimensions:[40,30,16],image:'Ps2slim7x.jpg'});base.components=completeComponents();base.includedControllers=count;base.variant='PS2 Slim Black • Adapter + Cable • 8MB Card with Software Included • AV Cable • '+count+' Wired Controller'+(count>1?'s':'')+' • '+driveLabel;
+const base=makeItem(label,price,1,{weight,dimensions:[40,30,16],image:'Ps2slim7x.jpg'});base.components=completeComponents();base.includedControllers=count;base.variant=['PS2 Slim Black',selected('adapter')?'Adapter + Cable':null,selected('memory')?'8MB Card with Software Included':null,selected('av')?'AV Cable':null,count?count+' Wired Controller'+(count>1?'s':''):null,driveLabel].filter(Boolean).join(' • ');
 const items=[base,makeItem('PS2 Console Warranty — '+(w===0?'7 Days':w>=12?(w/12)+' Year'+(w>12?'s':''):w+' Months'),wprice,1,{weight:0,dimensions:[]},true)];
 if(document.getElementById('multitap').checked)items.push(makeItem(PS2_MULTITAP.name,PS2_MULTITAP.price,1,PS2_MULTITAP));
 for(const a of ADDONS){const q=extra[a.i]||0;if(q)items.push(makeItem(a.name,a.price,q,META[a.i]));}return {source:'cart',items,productTotal:items.reduce((s,i)=>s+i.lineTotal,0),totalWeight:items.reduce((s,i)=>s+i.lineWeight,0),totalQuantity:items.filter(i=>!i.service).reduce((s,i)=>s+i.quantity,0)}}
 function addExtra(i,delta){extra[i]=Math.max(0,Math.min(99,(extra[i]||0)+delta));renderComplete()}
 function showPic(src){document.getElementById('modalImage').src=src;document.getElementById('modal').style.display='flex'}
-function renderComplete(){const s=completeSummary(),storage=val('storage'),pack=val('pack'),count=val('controllers');document.getElementById('packPrice').textContent=money(s.items[0].lineTotal);
+function renderComplete(){const s=completeSummary(),storage=val('storage'),pack=val('pack'),count=controllerCount();document.getElementById('packPrice').textContent=money(s.items[0].lineTotal);
 document.getElementById('pack').disabled=storage==='none';document.getElementById('games').hidden=storage==='none'||pack!=='top';document.getElementById('optionalGames').hidden=storage==='none'||pack!=='optional';document.getElementById('gameList').innerHTML=(TOP_GAMES[storage]||[]).map(g=>'<li>'+esc(g)+'</li>').join('');
 document.getElementById('addons').innerHTML=ADDONS.map(a=>'<div class="addon"><img src="'+esc(META[a.i].image)+'" alt="'+esc(a.name)+'" onclick="showPic(this.src)" loading="lazy"><span>'+esc(a.name)+'<small>'+money(a.price)+' each</small></span><div class="qty"><button aria-label="Remove" onclick="addExtra('+a.i+',-1)">−</button><b>'+(extra[a.i]||0)+'</b><button aria-label="Add" onclick="addExtra('+a.i+',1)">+</button></div></div>').join('');document.getElementById('summary').innerHTML='<div class="row"><span>'+esc(s.items[0].name)+'</span><b>'+money(s.items[0].lineTotal)+'</b></div>'+s.items[0].components.map(i=>componentRow(i)).join('')+s.items.slice(1).map(i=>'<div class="row">'+(i.image?'<img src="'+esc(i.image)+'" alt="'+esc(i.name)+'" onclick="showPic(this.src)" style="width:36px;height:36px;object-fit:contain;cursor:pointer" loading="lazy">':'')+'<span>'+esc(i.name)+(i.service?'':'<small style="display:block">Qty: '+i.quantity+'</small>')+'</span><b>'+money(i.lineTotal)+'</b></div>').join('');document.getElementById('total').textContent='Products + Warranty: '+money(s.productTotal);document.getElementById('barTotal').textContent=money(s.productTotal);
 renderIncluded(s);
-try{localStorage.setItem('gp_ps2_complete_selection_v2',JSON.stringify({storage,pack,controllers:count,warranty:val('warranty'),controllerMultitap:document.getElementById('multitap').checked,extra}))}catch(_){}}
+try{localStorage.setItem('gp_ps2_complete_selection_v2',JSON.stringify({storage,pack,controllers:count,warranty:val('warranty'),controllerMultitap:document.getElementById('multitap').checked,adapter:selected('adapter'),memory:selected('memory'),av:selected('av'),extra}))}catch(_){}}
 function completeCheckout(){const s=completeSummary();if(window.GPSharedStore?.version===2)return window.GPSharedStore.checkout('ps2',s.items);try{localStorage.setItem('gp_order_summary',JSON.stringify(s))}catch(_){}location.href='order-prefill.html?'+new URLSearchParams({source:'cart',cart:JSON.stringify(s.items),base:String(s.productTotal),weight:String(s.totalWeight),quantity:String(s.totalQuantity)}).toString()}
-try{const saved=JSON.parse(localStorage.getItem('gp_ps2_complete_selection_v2')||'null');if(saved){for(const id of ['storage','pack','controllers','warranty'])if(saved[id])document.getElementById(id).value=id==='warranty'&&![0,3,6,12,24].includes(Number(saved[id]))?'0':saved[id];document.getElementById('multitap').checked=saved.controllerMultitap===true;extra=saved.extra||{}}}catch(_){}
+try{const saved=JSON.parse(localStorage.getItem('gp_ps2_complete_selection_v2')||'null');if(saved){for(const id of ['storage','pack','controllers','warranty'])if(saved[id]!=null)document.getElementById(id).value=id==='warranty'&&![0,3,6,12,24].includes(Number(saved[id]))?'0':saved[id];document.getElementById('multitap').checked=saved.controllerMultitap===true;for(const id of ['adapter','memory','av'])if(typeof saved[id]==='boolean')document.getElementById(id).checked=saved[id];extra=saved.extra||{}}}catch(_){}
 renderComplete();
 
 function renderIncluded(s){
- const q=i=>Number(extra[i]||0),n=Number(val('controllers'));
- const rows=[
- ['PS2 Slim Black console',1],
- ['Power adapter',1+q(0)],
- ['Power cable',1+q(0)+q(23)],
- ['8MB card • Software Included',1+q(9)],
- ['AV cable (standard)',1+q(1)],
- ['Black wired controller',n+q(10)],
- ...(val('storage')==='none'?[]:[[val('storage')+' game drive — '+(val('pack')==='top'?'Top Games':'Optional Games'),1]])
- ];
- if(document.getElementById('multitap').checked)rows.push([PS2_MULTITAP.name,1]);
- for(const a of ADDONS)if(![0,1,9,10,23].includes(a.i)&&q(a.i))rows.push([a.name.replace(/^Extra /,''),q(a.i)]);
- const list=document.querySelector('.included');
- list.innerHTML=rows.map(([name,quantity])=>'<li>'+esc(name)+' <b>× '+quantity+'</b></li>').join('');
+ const rows=s.items[0].components.map(i=>[i.name,i.quantity]);
+ for(const i of s.items.slice(1))if(!i.service)rows.push([i.name,i.quantity]);
+ rows.push([s.items.find(i=>i.service)?.name||'7 Days Warranty',1]);
+ document.querySelector('.included').innerHTML=rows.map(([name,quantity])=>'<li>'+esc(name)+' <b>× '+quantity+'</b></li>').join('');
 }
-
 function completeComponents(){
- const storage=val('storage'),driveImage='https://gamesplanet13.github.io/arcade-accessories-/images/jpeg/'+(/256|500/.test(storage)?'usbhdd-1.jpeg':storage==='32GB'?'32gbusb.jpeg':'sandiscultra-1.jpeg');
+ const storage=val('storage'),count=controllerCount(),pack=val('pack'),driveImage='https://gamesplanet13.github.io/arcade-accessories-/images/jpeg/'+(/256|500/.test(storage)?'usbhdd-1.jpeg':storage==='32GB'?'32gbusb.jpeg':'sandiscultra-1.jpeg');
  return [
- {name:'PS2 Slim Black Console',quantity:1,image:'Ps2slim7x.jpg'},
- {name:'Power Adapter',quantity:1,image:META[0].image},
- {name:'Power Cable',quantity:1,image:META[23].image},
- {name:'8MB Memory Card + Software',quantity:1,image:META[9].image},
- {name:'AV Cable Standard',quantity:1,image:META[1].image},
- {name:'Black Wired Controller',quantity:Number(val('controllers')),image:META[10].image},
- ...(storage==='none'?[]:[{name:storage+' Game Drive — '+(val('pack')==='top'?'Top Games':'Optional Games'),quantity:1,image:driveImage}])
+ {name:'PS2 Slim Black Console',quantity:1,unitPrice:8500,image:'Ps2slim7x.jpg'},
+ ...(selected('adapter')?[{name:'Power Adapter + Power Cable',quantity:1,unitPrice:599,image:META[0].image}]:[]),
+ ...(selected('memory')?[{name:'8MB Memory Card + Software',quantity:1,unitPrice:469,image:META[9].image}]:[]),
+ ...(selected('av')?[{name:'AV Cable Standard',quantity:1,unitPrice:99,image:META[1].image}]:[]),
+ ...(count?[{name:'Black Wired Controller',quantity:count,unitPrice:375,image:META[10].image}]:[]),
+ ...(storage==='none'?[]:[{name:storage+' Game Drive — '+(pack==='top'?'Top Games':'Optional Games'),quantity:1,unitPrice:PACKS[storage][pack],image:driveImage}])
  ];
 }
-function componentRow(i){return '<div class="row" style="align-items:center;gap:8px;padding:6px 0"><img src="'+esc(i.image)+'" alt="'+esc(i.name)+'" onclick="showPic(this.src)" loading="lazy" style="width:36px;height:36px;object-fit:contain;cursor:pointer"><span style="font-size:12px">'+esc(i.name)+'<small style="display:block;color:#617086">Qty: '+i.quantity+' • Included</small></span></div>'}
-
+function componentRow(i){return '<div class="row" style="align-items:center;gap:8px;padding:6px 0"><img src="'+esc(i.image)+'" alt="'+esc(i.name)+'" onclick="showPic(this.src)" style="width:36px;height:36px;object-fit:contain;cursor:pointer" loading="lazy"><span>'+esc(i.name)+'<small style="display:block;color:#617086">Qty: '+i.quantity+' × '+money(i.unitPrice)+'</small></span><b>'+money(i.quantity*i.unitPrice)+'</b></div>'}
