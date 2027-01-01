@@ -20,9 +20,9 @@ function controllerCount(){return Math.max(0,Math.min(99,Math.floor(Number(val('
 function makeItem(name,price,quantity,meta,service=false){return {name,product:name,quantity,unitPrice:price,lineTotal:price*quantity,unitWeight:meta.weight,lineWeight:meta.weight*quantity,dimensions:meta.dimensions,image:meta.image||'',containsBattery:!!meta.containsBattery,service}}
 function completeSummary(){const storage=val('storage'),pack=val('pack'),count=controllerCount(),d=PACKS[storage],w=Number(val('warranty')),wprice=GPPS2_PRICE.warranty[w]||0;
 const price=GPPS2_PRICE.console+(selected('adapter')?ADDONS.find(a=>a.i===0).price:0)+(selected('memory')?GPPS2_PRICE.includedCard:0)+(selected('av')?ADDONS.find(a=>a.i===1).price:0)+ADDONS.find(a=>a.i===10).price*count+d[pack],weight=900+(selected('adapter')?340:0)+(selected('memory')?25:0)+(selected('av')?70:0)+250*count+d.weight+650;
-const driveLabel=storage==='none'?'No Game Drive':storage+' — '+(pack==='top'?'Top Games':'Optional Games');
+const driveLabel=storage==='none'?'No Game Drive':storage+' — '+(pack==='top'?'With Top Games':'With Optional Games');
 const label='PS2 Complete Setup — '+driveLabel+' — '+count+' Wired Controller'+(count>1?'s':'');
-const base=makeItem(label,price,1,{weight,dimensions:[40,30,16],image:'Ps2slim7x.jpg'});base.components=completeComponents();base.includedControllers=count;base.variant=['PS2 Slim Black',selected('adapter')?'Adapter + Cable':null,selected('memory')?'8MB Card with Software Included':null,selected('av')?'AV Cable':null,count?count+' Wired Controller'+(count>1?'s':''):null,driveLabel].filter(Boolean).join(' • ');
+const base=makeItem(label,price,1,{weight,dimensions:[40,30,16],image:'Ps2slim7x.jpg'});base.components=completeComponents();base.includedControllers=count;if(storage!=='none'){base.pack=pack==='top'?'With Top Games':'With Optional Games';base.gamePackMode=pack;}base.variant=['PS2 Slim Black',selected('adapter')?'Adapter + Cable':null,selected('memory')?'8MB Card with Software Included':null,selected('av')?'AV Cable':null,count?count+' Wired Controller'+(count>1?'s':''):null,driveLabel].filter(Boolean).join(' • ');
 const items=[base,makeItem('PS2 Console Warranty — '+(w===0?'7 Days':w>=12?(w/12)+' Year'+(w>12?'s':''):w+' Months'),wprice,1,{weight:0,dimensions:[]},true)];
 if(document.getElementById('multitap').checked)items.push(makeItem(PS2_MULTITAP.name,PS2_MULTITAP.price,1,PS2_MULTITAP));
 for(const a of ADDONS){const q=extra[a.i]||0;if(q&&a.available!==false)items.push(makeItem(a.name,a.price,q,META[a.i]));}return {source:'cart',items,productTotal:items.reduce((s,i)=>s+i.lineTotal,0),totalWeight:items.reduce((s,i)=>s+i.lineWeight,0),totalQuantity:items.filter(i=>!i.service).reduce((s,i)=>s+i.quantity,0)}}
@@ -51,7 +51,7 @@ function completeComponents(){
  ...(selected('memory')?[{name:'8MB Memory Card + Software',quantity:1,unitPrice:GPPS2_PRICE.includedCard,image:META[9].image}]:[]),
  ...(selected('av')?[{name:'AV Cable Standard',quantity:1,unitPrice:ADDONS.find(a=>a.i===1).price,image:META[1].image}]:[]),
  ...(count?[{name:'Black Wired Controller',quantity:count,unitPrice:ADDONS.find(a=>a.i===10).price,image:META[10].image}]:[]),
- ...(storage==='none'?[]:[{name:storage+' Game Drive — '+(pack==='top'?'Top Games':'Optional Games'),quantity:1,unitPrice:PACKS[storage][pack],image:driveImage}])
+ ...(storage==='none'?[]:[{name:storage+' Game Drive — '+(pack==='top'?'With Top Games':'With Optional Games'),quantity:1,unitPrice:PACKS[storage][pack],image:driveImage}])
  ];
 }
 function componentRow(i){return '<div class="row" style="align-items:center;gap:8px;padding:6px 0"><img src="'+esc(i.image)+'" alt="'+esc(i.name)+'" onclick="showPic(this.src)" style="width:36px;height:36px;object-fit:contain;cursor:pointer" loading="lazy"><span>'+esc(i.name)+'<small style="display:block;color:#617086">Qty: '+i.quantity+' × '+money(i.unitPrice)+'</small></span><b>'+money(i.quantity*i.unitPrice)+'</b></div>'}
